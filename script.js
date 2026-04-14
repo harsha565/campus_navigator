@@ -5,6 +5,7 @@
 // GLOBALS
 let map;
 let userMarker = null;
+let navMarker = null;
 let userLocation = null;
 let directionsService;
 let directionsRenderer;
@@ -242,7 +243,10 @@ function initMap() {
     // Indoor Listenerss
     document.getElementById("indoor-next-btn").addEventListener("click", showNextStep);
     document.getElementById("indoor-prev-btn").addEventListener("click", showPrevStep);
-    document.getElementById("indoor-repeat-btn").addEventListener("click", function () { speak(indoorStepsData[currentIndoorStepIndex]); });
+    document.getElementById("indoor-repeat-btn").addEventListener("click", function () { 
+        let stepObj = indoorStepsData[currentIndoorStepIndex];
+        speak(typeof stepObj === "string" ? stepObj : stepObj.text); 
+    });
     document.getElementById("indoor-close-btn").addEventListener("click", exitIndoorNavigation);
 
     setupSearchSystem();
@@ -378,10 +382,6 @@ function startLocationTracking() {
                     icon.rotation = heading;
                     userMarker.setIcon(icon);
                 }
-
-                if (isNavigatingMode) {
-                    map.setCenter(userLocation);
-                }
             },
             function (error) {
                 if (!userMarker) {
@@ -461,11 +461,25 @@ function handleStartNavigation() {
 
             // Build Universal Step Tracker Data
             let stepsArr = result.routes[0].legs[0].steps;
-            indoorStepsData = stepsArr.map(s => {
+            let outdoorSteps = stepsArr.map(s => {
                 let temp = document.createElement('div');
                 temp.innerHTML = s.instructions;
-                return temp.textContent || temp.innerText || "";
+                return {
+                    text: temp.textContent || temp.innerText || "",
+                    lat: s.start_location.lat(),
+                    lng: s.start_location.lng()
+                };
             });
+
+            // Add Indoor Steps to the end
+            let indoorStepsText = generateSteps(selectedLocationItem.room, "AB2");
+            let indoorSteps = indoorStepsText.map(s => ({
+                text: s,
+                lat: selectedDestinationCoordinates.lat,
+                lng: selectedDestinationCoordinates.lng
+            }));
+            
+            indoorStepsData = [...outdoorSteps, ...indoorSteps];
 
             document.querySelector('.bottom-card').classList.add('hidden');
             document.querySelector('.search-container').classList.add('hidden');
@@ -490,7 +504,13 @@ function switchToIndoorMode(targetRoom, entryZone) {
     document.querySelector('.bottom-card').classList.add('hidden');
     document.getElementById('indoor-container').classList.remove('hidden');
 
-    indoorStepsData = generateSteps(targetRoom, entryZone);
+    let stepsText = generateSteps(targetRoom, entryZone);
+    let targetLoc = selectedDestinationCoordinates || LOCATIONS["CB"];
+    indoorStepsData = stepsText.map(s => ({
+        text: s,
+        lat: targetLoc.lat,
+        lng: targetLoc.lng
+    }));
     currentIndoorStepIndex = 0;
 
     showStep(currentIndoorStepIndex);
@@ -631,7 +651,32 @@ function showStep(index) {
         return;
     }
 
-    let instructionString = indoorStepsData[index];
+    let stepObj = indoorStepsData[index];
+    let instructionString = typeof stepObj === "string" ? stepObj : stepObj.text;
+
+    if (typeof stepObj === "object" && stepObj.lat && stepObj.lng) {
+        let pos = { lat: stepObj.lat, lng: stepObj.lng };
+        map.panTo(pos);
+        if (!navMarker) {
+            navMarker = new google.maps.Marker({
+                position: pos,
+                map: map,
+                title: "Navigation Marker",
+                icon: {
+                    path: google.maps.SymbolPath.CIRCLE,
+                    scale: 8,
+                    fillColor: "#ffffff",
+                    fillOpacity: 1,
+                    strokeColor: "#000000",
+                    strokeWeight: 2,
+                },
+                zIndex: 999
+            });
+        } else {
+            navMarker.setPosition(pos);
+        }
+    }
+
     textNode.classList.add("fade-out");
     setTimeout(() => {
         numNode.innerText = (index + 1);
@@ -672,6 +717,12 @@ function exitIndoorNavigation() {
     document.getElementById("status-text").innerText = "Search for a classroom or professor";
     selectedLocationItem = null;
     selectedDestinationCoordinates = null;
+    
+    if (navMarker) {
+        navMarker.setMap(null);
+        navMarker = null;
+    }
+    
     isNavigatingMode = false;
     directionsRenderer.setDirections({ routes: [] });
 }
