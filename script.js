@@ -203,9 +203,40 @@ function initMap() {
 
     // Legacy get-started-btn removed. Function startNavigation() is now mapped to onclick in index.html
     window.startNavigation = function () {
+        if (!userLocation) {
+            document.getElementById("location-modal").classList.remove("hidden");
+            return;
+        }
+        proceedToNavigation();
+    };
+
+    window.proceedToNavigation = function () {
+        document.getElementById("location-modal").classList.add("hidden");
         document.getElementById("start-screen").classList.add("hidden");
         document.getElementById("search-container").classList.remove("hidden");
         document.getElementById("bottom-card").classList.remove("hidden");
+    };
+
+    window.requestLocationRetry = function () {
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                function (position) {
+                    userLocation = {
+                        lat: position.coords.latitude,
+                        lng: position.coords.longitude,
+                    };
+                    if (!geoWatchId) startLocationTracking();
+                    proceedToNavigation();
+                },
+                function (error) {
+                    alert("Location is blocked! Please enable location tracking in your browser settings to continue.");
+                    document.getElementById("location-modal").classList.add("hidden");
+                },
+                { enableHighAccuracy: true }
+            );
+        } else {
+            alert("Your browser does not support Geolocation.");
+        }
     };
 
     // Indoor Listenerss

@@ -197,6 +197,34 @@ body, html {
 #indoor-close-btn:hover { color: #fff; background: rgba(255,255,255,0.05); }
 
 .hidden { display: none !important; }
+
+/* MODAL UI */
+.modal-card {
+    background-color: var(--card-bg);
+    border-radius: 28px; padding: 40px 32px;
+    width: 90%; max-width: 400px;
+    text-align: center;
+    box-shadow: 0 24px 48px rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid var(--card-border);
+    animation: slideUpCard 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.modal-icon {
+    font-size: 48px; margin-bottom: 16px;
+}
+.modal-card h3 {
+    font-size: 24px; color: #fff; margin-bottom: 12px; font-weight: 600;
+}
+.modal-card p {
+    color: var(--muted-color); font-size: 15px; margin-bottom: 32px; line-height: 1.5;
+}
+.modal-buttons {
+    display: flex; gap: 12px;
+}
+.modal-buttons button {
+    flex: 1; padding: 14px;
+}
 .gm-style .gm-style-iw-c { background-color: #1e293b !important; color: #fff !important; border-radius: 16px; border: 1px solid var(--card-border); }
 
 /* ANIMATIONS */

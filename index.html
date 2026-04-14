@@ -106,6 +106,18 @@
             </div>
             <button id="indoor-close-btn" class="outline-button">Finish</button>
         </div>
+        <!-- Location Permission Modal -->
+        <div id="location-modal" class="hidden loading-overlay" style="z-index: 200;">
+            <div class="modal-card">
+                <div class="modal-icon">📍</div>
+                <h3>Location Access Required</h3>
+                <p>We need your location to guide you through the campus accurately. Please allow access.</p>
+                <div class="modal-buttons">
+                    <button class="outline-button" onclick="document.getElementById('location-modal').classList.add('hidden')">Cancel</button>
+                    <button class="nav-button" onclick="requestLocationRetry()">Allow Access</button>
+                </div>
+            </div>
+        </div>
     </div>
 
     <!-- Scripts must load strictly in this order -->
