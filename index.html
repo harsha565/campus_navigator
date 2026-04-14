@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>College Navigation System</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div id="app-container">
+        <!-- Start Screen -->
+        <div id="start-screen" class="landing-overlay">
+            <div class="badge">
+                <div class="dot"></div>
+                Beta — Now Live
+            </div>
+            <div class="landing-content-new">
+                <img src="images-removebg-preview.png" alt="College Logo" class="college-logo fade-up delay-1" />
+
+                <h1 class="fade-up delay-2">Smart Campus <span>Navigator</span></h1>
+
+                <p class="subtitle fade-up delay-3">
+                    Find buildings, classes, labs & events across campus — faster than asking anyone.
+                </p>
+
+
+
+                <div class="chips fade-up delay-4">
+                    <div class="chip">🏛 Library</div>
+                    <div class="chip">🔬 Science Block</div>
+                    <div class="chip">🍽 Canteen</div>
+                    <div class="chip">🚌 Bus Stop</div>
+                    <div class="chip">🏋 Gym</div>
+                </div>
+
+                <div class="buttons fade-up delay-5">
+                    <button class="btn-primary" onclick="startNavigation()">↗ Start Navigation</button>
+                    <button class="btn-secondary">Take a tour</button>
+                </div>
+
+                <div class="stats">
+                    <div class="stat">
+                        <h3>120+</h3>
+                        <p>Locations mapped</p>
+                    </div>
+                    <div class="stat">
+                        <h3>Real-time</h3>
+                        <p>Event updates</p>
+                    </div>
+                    <div class="stat">
+                        <h3>Indoor</h3>
+                        <p>Floor navigation</p>
+                    </div>
+                </div>
+
+                <div class="new-footer">
+                    Built for smarter campus navigation
+                </div>
+            </div>
+        </div>
+
+        <!-- Overlay UI: Top Search Bar -->
+        <div class="search-container hidden" id="search-container">
+            <input type="text" id="destination-input" class="search-bar" autocomplete="off"
+                placeholder="Search for a classroom or professor">
+            <div id="suggestions-dropdown" class="suggestions-dropdown hidden"></div>
+        </div>
+
+        <!-- Overlay UI: Bottom Card -->
+        <div class="bottom-card hidden" id="bottom-card">
+            <h3>College Navigator</h3>
+            <p id="status-text">Detecting your location...</p>
+            <button id="start-nav-btn" class="nav-button" disabled>Start Navigation</button>
+            <p class="footer-text-inline">Built for smarter campus navigation</p>
+        </div>
+
+        <!-- Loading Screen -->
+        <div id="loading-screen" class="hidden loading-overlay">
+            <div class="spinner"></div>
+            <p>Finding best route...</p>
+        </div>
+
+        <!-- Full-screen Map Container -->
+        <div id="map"></div>
+
+        <!-- Indoor Navigation Screen -->
+        <div id="indoor-container" class="hidden indoor-overlay">
+            <h2 id="indoor-title">Central Block Guide</h2>
+            <div id="indoor-step-container">
+                <div class="progress-bar-container">
+                    <div id="progress-bar" class="progress-fill"></div>
+                </div>
+                <span class="step-badge">Step <span id="indoor-step-num">1</span> / <span
+                        id="indoor-step-total">N</span></span>
+                <p id="indoor-instruction" class="indoor-text">Generating human route instructions...</p>
+            </div>
+            <div class="indoor-controls">
+                <button id="indoor-prev-btn" class="outline-button">Back</button>
+                <button id="indoor-repeat-btn" class="outline-button">Repeat Audio</button>
+                <button id="indoor-next-btn" class="nav-button">Next</button>
+            </div>
+            <button id="indoor-close-btn" class="outline-button">Finish</button>
+        </div>
+    </div>
+
+    <!-- Scripts must load strictly in this order -->
+    <script src="script.js"></script>
+    <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBjYBqHdUhZNrffdacBlkH7d2YlxO-Vo0w&callback=initMap"
+        async defer>
+        </script>
+</body>
+
+</html>
